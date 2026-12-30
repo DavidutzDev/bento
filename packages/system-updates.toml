@@ -1,0 +1,3 @@
+repository = "https://github.com/Xonex5/mochi-system-updates"
+commit = "eb29d22f979e2bb235afd49f0b65f399b582910e"
+tags = ["arch", "packages", "updates"]

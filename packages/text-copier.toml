@@ -1,0 +1,3 @@
+repository = "https://github.com/Xonex5/mochi-text-copier"
+commit = "33f939d8bec9709cf12734a07fed05dc87db977c"
+tags = ["ocr", "screen", "clipboard"]

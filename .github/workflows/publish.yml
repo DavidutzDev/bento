@@ -1,6 +1,6 @@
-# Publishes index.json, every package in one file, to GitHub Pages on each
-# merge. Mochi downloads it from https://<owner>.github.io/<repository>/.
-# Repository settings: Pages built by GitHub Actions.
+# Writes index.json, every package in one file, and puts it on GitHub Pages
+# after each merge. Mochi downloads it from there. A package that can't be
+# read is left out, and the run ends red and names it: the others are online.
 name: Publish
 
 on:
@@ -19,22 +19,23 @@ concurrency:
 
 jobs:
   publish:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url }}index.json
     steps:
-      - uses: actions/checkout@v4
-      # Mochi's latest release, already built.
-      - name: Install Mochi
-        run: |
-          sudo apt-get install -y -qq libpulse0
-          curl -fsSL https://github.com/Davidutz19/mochi/releases/latest/download/mochi-x86_64-linux.tar.gz | tar -xz -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP"/mochi-*/bin >> "$GITHUB_PATH"
+      - uses: actions/checkout@v7
       - name: Write the index
-        run: mochid bento registry index . --out site/index.json
-      - uses: actions/upload-pages-artifact@v3
+        id: index
+        continue-on-error: true
+        run: python3 bento.py index
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+      - name: Say if a package was left out
+        if: steps.index.outcome == 'failure'
+        run: |
+          echo "::error::The index is online without the packages that couldn't be read. The step 'Write the index' names them."
+          exit 1

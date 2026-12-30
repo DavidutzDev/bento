@@ -1,0 +1,3 @@
+repository = "https://github.com/Xonex5/mochi-coding-agents"
+commit = "4046fedbfb5ad695568ed89fba2b56b9ed96bc3a"
+tags = ["development", "claude-code"]

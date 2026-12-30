@@ -1,62 +1,69 @@
 # Bento
 
-Plugins, themes and whole setups for [Mochi](https://github.com/Davidutz19/mochi), each release pinned to the commit someone checked. Mochi reads this registry:
+The plugins, themes and bentos you can install from [Mochi](https://github.com/DavidutzDev/mochi). In the shell, open Settings, then Bento, and click Install. In a terminal:
 
 ```sh
-mochi bento search clock
-mochi bento info pomodoro
-mochi bento add pomodoro
+mochi bento search
+mochi bento add chrono
 ```
 
-The code stays in each package's own repository. This one only lists them, one file each in `packages/`, and publishes them together as `index.json`.
+A theme changes colors, and can change fonts and shapes too. A bento is a whole setup, with settings, widgets, a theme and the plugins it needs. A plugin is a program that runs on your computer with your rights.
 
-## Adding a package
+Someone who looks after this list approves each package by hand. That isn't a code review, so nobody here has checked what a plugin's code does. Mochi links to the repository of every package: have a look before you install a plugin from someone you don't know.
 
-In your package's repository, with the release tagged and pushed, `mochi bento publish` checks it, writes its file and opens the pull request; `examples/bento-publish.yml` in Mochi's source does it on each tag. By hand:
+## Add yours
 
-1. Make it work with `mochi bento add <your repository>`, and check it with `mochi bento check` in its directory.
-2. Tag the release you want listed, and note its full commit: `git rev-parse v1.0.0`.
-3. Add `packages/<id>.toml`, where `<id>` is the id in its manifest:
+You need a public repository with a `mochi-plugin.toml`, `mochi-theme.toml` or `mochi-bento.toml` at its root. Then have an AI agent list it, by giving it this:
 
-   ```toml
-   kind = "theme"            # plugin, theme or bento
-   name = "Dusk"
-   description = "Purple evenings, with a dawn for light mode"
-   repository = "https://github.com/you/mochi-dusk"
-   maintainers = ["you"]     # GitHub names
-   license = "MIT"
-   tags = ["dark", "purple"]
-   screenshots = ["screens/hub.png"]   # paths in your repository
+> Add https://github.com/you/mochi-clock to Bento, following https://github.com/DavidutzDev/bento/blob/main/AGENTS.md
 
-   [[release]]
-   version = "1.0.0"         # what its manifest says
-   commit = "4f1c2a9d0e7b5a3c1d2e3f4a5b6c7d8e9f0a1b2c"
-   mochi = "0.0.8"           # the oldest Mochi it works with
-   ```
+To do it yourself, fork this repository and run this in your fork, with Python 3.11 or newer. Commit the file it writes and open a pull request.
 
-4. Open a pull request. A new release is one more `[[release]]`.
+```sh
+python3 bento.py add https://github.com/you/mochi-clock --tags time,widget
+```
 
-## What gets checked
+In Mochi newer than 0.5.0, `mochi bento publish --tags time,widget` in your own repository does all of that, pull request included.
 
-Every pull request runs `mochid bento registry check`: each file must read, with a full commit, an `https://` repository and someone to look after it. Then each changed package's newest release is cloned and read as `mochi bento add` would. Its id, version and `mochi` must match this file. A theme or a bento may hold only TOML, Markdown, text and pictures, and a theme's text must be readable on its cards in both versions. A bento's settings must be ones Mochi knows. A plugin's release is built with Nix, from its lock file.
+Once the pull request is merged, people see the package in Mochi within a few minutes.
 
-## Who merges
+## Release an update
 
-- **Plugins are reviewed by a person.** Each new plugin, and each new release of one, waits for a maintainer of this registry to read its code. The pull request links to the code between the last release and the new one.
-- **Themes and bentos merge on their own** once the checks pass, when they're new or their maintainers send them.
-- **Everything else waits for a review:** a package that moves to another repository, changes maintainers or leaves, and changes to a package from someone who doesn't look after it.
+Raise `version` in your manifest, push, and do the same again. The command moves `commit` in your package's file to your newest one, and that line is the whole pull request. People who have your package get the update in Mochi.
 
-## Withdrawing a release
+## A package file
 
-A release that turns out broken gets `yanked = "why"`: Mochi stops installing it and warns where it's installed. One that does harm gets `malicious = "why"`: Mochi refuses to install it, and mochid stops running it. Keep the release in the file, so Mochi knows what it's looking at.
-
-## Running a registry of your own
-
-Copy this directory into a repository, then in its settings allow auto-merge, require the Check workflow on `main`, and publish Pages from GitHub Actions. Users add it to `bento.toml` next to their `config.toml`:
+`packages/chrono.toml` says where the code is and which commit of it people get. The file is named after the `id` in the manifest.
 
 ```toml
-[registries]
-friends = "https://<you>.github.io/<repository>/index.json"
+repository = "https://github.com/Xonex5/mochi-clock"
+commit = "c7cec6ad49db6b4d2a26e5d42cc51e8b3c8e11be"
+tags = ["time", "timer", "stopwatch"]
 ```
 
-and install from it with `mochi bento add bento:friends/<id>`.
+The name, the version, the description, the icon and everything else come from the repository at that commit. These fields are optional:
+
+| Field | What it says | Without it |
+| --- | --- | --- |
+| `tags` | Words people search for | None |
+| `screenshots` | Pictures in the repository, like `["docs/one.png"]` | The `.png`, `.jpg` and `.webp` files with `screenshot` in their name |
+| `mochi` | The oldest Mochi a plugin works with | `0.5.0` |
+| `license` | Its SPDX name, like `MIT` | What the LICENSE file says |
+| `maintainers` | GitHub names, like `["Xonex5"]` | The owner of the repository |
+
+## For maintainers
+
+Merging a pull request is all there is to do. The merge starts [Publish](.github/workflows/publish.yml), which writes the index and puts it online at <https://davidutzdev.github.io/bento/index.json>. If a package can't be read, the others are published without it, and the run fails with the reason.
+
+To look at a pull request, open the link to the code in it. For an update, compare the two commits at `https://github.com/<owner>/<repository>/compare/<old commit>...<new commit>`.
+
+To take a release back, add this to the package's file, and Mochi stops offering it. People who have it see the reason.
+
+```toml
+[[withdrawn]]
+version = "0.3.0"
+commit = "c7cec6ad49db6b4d2a26e5d42cc51e8b3c8e11be"
+reason = "It fills the disk with logs"
+```
+
+With `harmful = true`, Mochi also refuses to start it where it's installed. To take a whole package off the list, delete its file.

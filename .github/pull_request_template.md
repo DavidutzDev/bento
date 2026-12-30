@@ -1,5 +1,9 @@
-<!-- One package per pull request, please. -->
+<!-- One package per pull request. -->
 
-- [ ] `mochi bento check` passes on the release, in the package's own repository
-- [ ] `commit` is the full commit of that release, and the code at it is what I want reviewed
-- [ ] For a plugin: what it runs, what it reads and why it needs it is in its README
+What it does, in a sentence or two:
+
+Its code at the commit this adds (`https://github.com/you/repository/tree/<commit>`):
+
+For a plugin, what it runs, downloads or reads on the computer:
+
+I ran it in Mochi:
