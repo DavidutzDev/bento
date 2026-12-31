@@ -1,0 +1,4 @@
+repository = "https://github.com/Xonex5/mochi-pet"
+commit = "a809c3188594c29942ec4642023d46b2d690b7f8"
+tags = ["desktop", "animals", "cat", "oneko"]
+screenshots = ["assets/skins.png"]
